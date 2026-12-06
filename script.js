@@ -304,4 +304,26 @@ document.querySelectorAll('.portrait-video').forEach((video) => {
   updatePlayback();
 });
 
+const heroReel = document.getElementById('portfolioReel');
+const soundButton = document.querySelector('.reel-sound');
+if (heroReel && soundButton) {
+  const updateSound = () => {
+    soundButton.textContent = heroReel.muted ? 'تفعيل الصوت' : 'كتم الصوت';
+    soundButton.setAttribute('aria-pressed', String(!heroReel.muted));
+  };
+  soundButton.addEventListener('click', () => {
+    heroReel.muted = !heroReel.muted;
+    if (heroReel.paused) heroReel.play().catch(() => heroReel.focus());
+    updateSound();
+  });
+  heroReel.addEventListener('volumechange', updateSound);
+  updateSound();
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    heroReel.autoplay = false;
+    heroReel.pause();
+  } else {
+    heroReel.play().catch(() => { heroReel.controls = true; });
+  }
+}
+
 renderWorks();

@@ -81,18 +81,17 @@ async function main() {
       await selectTab('إعدادات الصفحة');
       await page.getByLabel('عنوان الصفحة', { exact: true }).fill('بورتفوليو تجريبي');
       await selectTab('الصور');
-      await page.locator('.content-photo-row').nth(1).getByRole('button', { name: 'تعيين كرئيسية' }).click();
-      assert.match(await page.getByLabel('رابط الصورة', { exact: true }).first().inputValue(), /photo-2.webp$/);
+      assert.equal(await page.getByRole('button', { name: 'تعيين كرئيسية' }).count(), 0);
       await page.evaluate(() => {
         const read = FileReader.prototype.readAsDataURL;
         FileReader.prototype.readAsDataURL = function (file) { setTimeout(() => read.call(this, file), 500); };
       });
-      await page.getByLabel('رفع صورة من الجهاز', { exact: true }).first().setInputFiles({ name: 'fixture.png', mimeType: 'image/png', buffer: photo });
+      await page.locator('.content-photo-row').nth(1).getByLabel('رفع صورة من الجهاز', { exact: true }).setInputFiles({ name: 'fixture.png', mimeType: 'image/png', buffer: photo });
       assert.equal(await page.locator('#publish-changes').isDisabled(), true);
       assert.equal(await page.locator('#reload-data').isDisabled(), true);
       assert.equal(await page.locator('#portfolio-content-panel').evaluate(element => element.inert), true);
       await page.waitForFunction(() => !window.portfolioContentEditor.isPending());
-      const heroPath = await page.getByLabel('رابط الصورة', { exact: true }).first().inputValue();
+      const heroPath = await page.locator('.content-photo-row').nth(1).getByLabel('رابط الصورة', { exact: true }).inputValue();
       assert.match(heroPath, /^assets\/uploads\/photo-.*\.png$/);
       await page.locator('.content-photo-row').first().getByRole('button', { name: 'حذف الصورة' }).click();
       await page.locator('.content-photo-row').first().getByRole('button', { name: 'بعد', exact: true }).click();
@@ -127,7 +126,7 @@ async function main() {
       const proof = await page.evaluate(html => {
         const doc = new DOMParser().parseFromString(html, 'text/html');
         return { name: doc.querySelector('h1').textContent, bio: doc.querySelector('.lead').textContent,
-          hero: doc.querySelector('.hero-media img').getAttribute('src'),
+          hero: doc.querySelector('.hero-media video').getAttribute('src'),
           photos: [...doc.querySelectorAll('.gallery img')].map(image => image.getAttribute('src')),
           downloads: [...doc.querySelectorAll('.gallery button')].map(button => button.dataset.downloadSrc),
           video: doc.querySelector('.intro-video-frame video').getAttribute('src'), videoDownload: doc.querySelector('.intro-video-copy a').getAttribute('href'),
@@ -139,7 +138,7 @@ async function main() {
           contactIcons: doc.querySelectorAll('.contact-panel svg').length,
           scripts: [...doc.scripts].map(script => script.getAttribute('src')), title: doc.title };
       }, publicIndex);
-      assert.equal(proof.hero, heroPath);
+      assert.equal(proof.hero, 'https://example.com/reel.webm');
       assert.equal(proof.photos.length, 6);
       assert.match(proof.photos[0], /photo-3.webp$/);
       assert.equal(proof.photos.at(-1), galleryPath);
@@ -177,7 +176,7 @@ async function main() {
       await page.getByRole('button', { name: 'المحتوى والصور', exact: true }).click();
       await selectTab('النبذة');
       assert.equal(await page.getByRole('textbox', { name: 'النبذة', exact: true }).inputValue(), 'تعديل لاحق');
-      assert.equal(await page.getByLabel('رابط الصورة', { exact: true }).first().inputValue(), heroPath);
+      assert.equal(await page.locator('.content-photo-row').nth(1).getByLabel('رابط الصورة', { exact: true }).inputValue(), heroPath);
       assert.equal(await page.locator('.content-photo-row').count(), 6);
       await context.route('**/content-public-test.html', route => route.fulfill({ contentType: 'text/html', body: publicIndex }));
       await context.route('**/assets/uploads/*', route => {
@@ -187,7 +186,7 @@ async function main() {
       await context.route('https://example.com/**', route => route.fulfill({ body: '' }));
       await page.goto(base + '/content-public-test.html');
       assert.equal(await page.locator('h1').innerText(), 'أنس للاختبار فقط');
-      await page.waitForFunction(() => document.querySelector('.hero-media img').naturalWidth > 0);
+      assert.equal(await page.locator('.hero-media video').getAttribute('src'), 'https://example.com/reel.webm');
       await page.locator('.shot-button').last().click();
       assert.equal(await page.locator('#imageModal').getAttribute('aria-hidden'), 'false');
       assert.equal(await page.locator('#imageDownloadLink').getAttribute('href'), galleryPath);

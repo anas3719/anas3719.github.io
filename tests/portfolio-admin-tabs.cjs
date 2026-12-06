@@ -27,7 +27,7 @@ async function main() {
       await page.waitForFunction(() => document.querySelector('#sync-status').textContent.includes('محدثة'));
       await page.getByRole('button', { name: 'المحتوى والصور', exact: true }).click();
       assert.equal(await page.getByLabel('النص البديل للصورة الرئيسية').count(), 0);
-      assert.equal(await page.locator('.content-section:visible').count(), 2);
+      assert.equal(await page.locator('.content-section:visible').count(), 1);
       assert.equal(await page.evaluate(source => window.portfolioContentEditor.apply(source), html), html);
       const tab = name => page.locator('.content-tabs').getByRole('tab', { name, exact: true });
       await tab('النبذة').click();
@@ -44,11 +44,11 @@ async function main() {
       assert.equal(await tab('البيانات').getAttribute('aria-selected'), 'true');
       const saved = await page.evaluate(source => {
         const doc = new DOMParser().parseFromString(window.portfolioContentEditor.apply(source), 'text/html');
-        return { bio: doc.querySelector('.lead').textContent, button: doc.querySelector('.hero-actions a').textContent, alt: doc.querySelector('.hero-media img').alt };
+        return { bio: doc.querySelector('.lead').textContent, button: doc.querySelector('.hero-actions a').textContent, hero: doc.querySelector('.hero-media video').getAttribute('src') };
       }, html);
       assert.equal(saved.bio, 'مسودة للتأكد من التنقل');
       assert.equal(saved.button, 'تواصل معي');
-      assert.ok(saved.alt.length > 0);
+      assert.equal(saved.hero, 'assets/portfolio-reel.mp4');
       assert.equal(writes, 0);
       await tab('الصور').click();
       await page.evaluate(() => scrollTo(0, 0));

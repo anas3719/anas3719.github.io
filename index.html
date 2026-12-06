@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
     <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&amp;display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=20261206-videos-1">
+    <link rel="stylesheet" href="styles.css?v=20261206-hero-reel-2">
   </head>
   <body>
     <header id="top" class="site-header" aria-label="التنقل الرئيسي">
@@ -23,9 +23,18 @@
 
     <main>
       <section class="hero">
-        <div class="hero-media">
-          <img src="assets/portfolio-20261016/photo-1.webp" alt="أنس عمر بالثوب الأسود" fetchpriority="high" data-fallback="hero">
-        </div>
+        <article class="hero-media portfolio-reel" aria-labelledby="reel-title">
+          <h2 id="reel-title" class="visually-hidden">لمحة من أعمالي</h2>
+          <div class="reel-video-frame portrait-video-frame">
+            <video id="portfolioReel" class="portrait-video" src="assets/portfolio-reel.mp4" poster="assets/portfolio-reel-poster.jpg" controls autoplay muted playsinline preload="auto" aria-labelledby="reel-title" tabindex="0"></video>
+            <button class="portrait-play-overlay" type="button" data-portrait-play="portfolioReel" aria-label="تشغيل لمحة من أعمالي"><img src="assets/work-brands/circle-play.svg" alt=""></button>
+          </div>
+          <div class="intro-video-actions">
+            <button class="button primary" type="button" data-portrait-play="portfolioReel"><img src="assets/work-brands/circle-play.svg" alt=""><span>تشغيل</span></button>
+            <button class="button secondary reel-sound" type="button" aria-controls="portfolioReel" aria-pressed="false">تفعيل الصوت</button>
+            <a class="button secondary reel-download" href="assets/portfolio-reel.mp4" download="anas-omar-portfolio-reel.mp4"><img src="assets/video-download.svg" alt=""><span>تنزيل</span></a>
+          </div>
+        </article>
         <div class="hero-copy">
           <p class="eyebrow">مودل ومؤدي إعلاني</p>
           <h1>أنس عمر</h1>
@@ -59,17 +68,6 @@
 
       <section id="intro-video" class="section intro-video-section" aria-label="فيديوهات أنس عمر">
         <div class="intro-video-layout">
-          <article class="intro-video-item portfolio-reel" aria-labelledby="reel-title">
-            <h2 id="reel-title">لمحة من أعمالي</h2>
-            <div class="reel-video-frame portrait-video-frame">
-              <video id="portfolioReel" class="portrait-video" src="assets/portfolio-reel.mp4" poster="assets/portfolio-reel-poster.jpg" controls playsinline preload="none" aria-labelledby="reel-title" tabindex="0"></video>
-              <button class="portrait-play-overlay" type="button" data-portrait-play="portfolioReel" aria-label="تشغيل لمحة من أعمالي"><img src="assets/work-brands/circle-play.svg" alt=""></button>
-            </div>
-            <div class="intro-video-actions">
-              <button class="button primary" type="button" data-portrait-play="portfolioReel"><img src="assets/work-brands/circle-play.svg" alt=""><span>تشغيل</span></button>
-              <a class="button secondary reel-download" href="assets/portfolio-reel.mp4" download="anas-omar-portfolio-reel.mp4"><img src="assets/video-download.svg" alt=""><span>تنزيل</span></a>
-            </div>
-          </article>
           <article class="intro-video-item intro-video-copy" aria-labelledby="intro-title">
             <h2 id="intro-title">الفيديو التعريفي</h2>
             <div class="intro-video-frame portrait-video-frame">
@@ -238,7 +236,7 @@
 
     <script src="works-data.js?v=20261204-drive-1"></script>
     <script src="work-brand-assets.js?v=20261108-logos-1"></script>
-    <script src="script.js?v=20261206-videos-1"></script>
+    <script src="script.js?v=20261206-hero-reel-2"></script>
   
 
 </body></html>

@@ -35,19 +35,26 @@ async function main() {
       page.on('pageerror',error=>errors.push(error.message));
       await page.goto(base+'index.html');
       const section=page.locator('#intro-video');
-      await section.scrollIntoViewIfNeeded();
-      assert.equal(await section.locator('video').count(),2);
+      assert.equal(await section.locator('video').count(),1);
+      assert.equal(await page.locator('.hero-media #portfolioReel').count(),1);
       assert.equal(await section.innerText().then(text=>text.includes('أمام الكاميرا')),false);
-      assert.equal(await page.locator('#portfolioReel').getAttribute('autoplay'),null);
+      assert.notEqual(await page.locator('#portfolioReel').getAttribute('autoplay'),null);
+      await page.waitForFunction(()=>document.querySelector('#portfolioReel').currentTime>.2,null,{timeout:20000});
+      assert.equal(await page.locator('#portfolioReel').evaluate(v=>v.muted),true);
       const boxes=await page.evaluate(()=>['portfolioReel','introVideo'].map(id=>{const el=document.getElementById(id),r=el.getBoundingClientRect();return{x:r.x,y:r.y,width:r.width,height:r.height,fit:getComputedStyle(el).objectFit}}));
       assert.ok(Math.abs(boxes[0].width/boxes[0].height-9/16)<.01);
       assert.equal(boxes[0].fit,'contain');
-      if(width>980){assert.ok(boxes[0].x>boxes[1].x);assert.ok(Math.abs(boxes[0].y-boxes[1].y)<2);}
-      else {assert.ok(boxes[0].y<boxes[1].y);}
-      await section.evaluate(el=>el.scrollIntoView({block:'start',behavior:'instant'}));
+      assert.ok(boxes[0].y<boxes[1].y);
+      assert.ok(boxes[0].y<200);
+      assert.ok(boxes[0].y+boxes[0].height<1000);
       await page.screenshot({path:path.join(require('node:os').tmpdir(),`portfolio-reel-${base.startsWith('https')?'live':'local'}-initial-${width}.png`)});
-      await page.locator('.portfolio-reel .portrait-play-overlay').click();
-      await page.waitForFunction(()=>document.querySelector('#portfolioReel').currentTime>.2,null,{timeout:20000});
+      await page.locator('.reel-sound').click();
+      assert.equal(await page.locator('#portfolioReel').evaluate(v=>v.muted),false);
+      await page.locator('.reel-sound').click();
+      assert.equal(await page.locator('#portfolioReel').evaluate(v=>v.muted),true);
+      await page.locator('.portfolio-reel [data-portrait-play]:not(.portrait-play-overlay)').click();
+      assert.equal(await page.locator('#portfolioReel').evaluate(v=>v.paused),true);
+      await page.locator('.portfolio-reel [data-portrait-play]:not(.portrait-play-overlay)').click();
       const metadata=await page.locator('#portfolioReel').evaluate(v=>({duration:v.duration,width:v.videoWidth,height:v.videoHeight}));
       assert.ok(Math.abs(metadata.duration-31.206)<.1);
       assert.deepEqual([metadata.width,metadata.height],[1080,1920]);
@@ -65,9 +72,14 @@ async function main() {
       await section.scrollIntoViewIfNeeded();
       await page.screenshot({path:path.join(require('node:os').tmpdir(),`portfolio-reel-${base.startsWith('https')?'live':'local'}-${width}.png`),fullPage:false});
       assert.deepEqual(errors,[]);
-      console.log(JSON.stringify({width,base,layout:true,plays:true,mutualPause:true,range:true,download:width===1440,noOverflow:true}));
+      console.log(JSON.stringify({width,base,hero:true,autoplayMuted:true,soundToggle:true,plays:true,mutualPause:true,range:true,download:width===1440,noOverflow:true}));
       await context.close();
     }
+    const reduced = await browser.newContext({reducedMotion:'reduce'});
+    const reducedPage = await reduced.newPage();
+    await reducedPage.goto(base+'index.html');
+    assert.equal(await reducedPage.locator('#portfolioReel').evaluate(v=>v.paused && !v.autoplay),true);
+    await reduced.close();
   } finally {await browser.close();if(server)await new Promise(resolve=>server.close(resolve));}
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});

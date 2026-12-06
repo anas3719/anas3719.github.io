@@ -321,7 +321,7 @@
         dirty();
         render();
       });
-      button(actions, "تعيين كرئيسية", "image", () => {
+      if (page.querySelector(".hero-media img[data-fallback='hero']")) button(actions, "تعيين كرئيسية", "image", () => {
         const hero = page.querySelector(".hero-media img");
         hero.src = image.getAttribute("src");
         hero.alt = image.alt;
@@ -356,9 +356,11 @@
   }
   function render() {
     fields.replaceChildren();
-    const main = section("الصورة الرئيسية"),
-      hero = page.querySelector(".hero-media img");
-    media(main, hero, (value) => (hero.src = value));
+    const hero = page.querySelector(".hero-media img[data-fallback='hero']");
+    if (hero) {
+      const main = section("الصورة الرئيسية");
+      media(main, hero, (value) => (hero.src = value));
+    }
     for (const [title, selectors] of groups) {
       const parent = section(title);
       for (const [selector, label] of selectors)
@@ -481,7 +483,7 @@
       if (pending) throw new Error("انتظر اكتمال قراءة الملفات قبل النشر");
       if (!changed) return original;
       for (const node of page.querySelectorAll(
-        ".hero-media img,.gallery img,.intro-video-frame video,.portfolio-reel video",
+        ".hero-media img[data-fallback='hero'],.gallery img,.intro-video-frame video,.portfolio-reel video",
       ))
         if (!safeMedia(node.getAttribute("src")))
           throw new Error(
