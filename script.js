@@ -322,7 +322,12 @@ if (heroReel && soundButton) {
     heroReel.autoplay = false;
     heroReel.pause();
   } else {
-    heroReel.play().catch(() => { heroReel.controls = true; });
+    heroReel.play().catch((error) => {
+      if (error.name !== 'NotAllowedError') return;
+      heroReel.muted = true;
+      updateSound();
+      heroReel.play().catch(() => { heroReel.controls = true; });
+    });
   }
 }
 

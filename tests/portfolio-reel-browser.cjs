@@ -26,7 +26,7 @@ async function main() {
     await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
     base=`http://127.0.0.1:${server.address().port}/`;
   }
-  const browser=await chromium.launch({headless:true,executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe'});
+  const browser=await chromium.launch({headless:true,executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',args:['--autoplay-policy=user-gesture-required']});
   const digest=file=>crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
   try {
     for (const width of [390,1440]) {
@@ -80,6 +80,15 @@ async function main() {
     await reducedPage.goto(base+'index.html');
     assert.equal(await reducedPage.locator('#portfolioReel').evaluate(v=>v.paused && !v.autoplay),true);
     await reduced.close();
+    const allowedBrowser = await chromium.launch({headless:true,executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',args:['--autoplay-policy=no-user-gesture-required']});
+    try {
+      const allowedPage = await allowedBrowser.newPage();
+      await allowedPage.goto(base+'index.html');
+      await allowedPage.waitForFunction(()=>document.querySelector('#portfolioReel').currentTime>.2);
+      assert.equal(await allowedPage.locator('#portfolioReel').evaluate(v=>v.muted),false);
+      assert.equal(await allowedPage.locator('.reel-sound').getAttribute('aria-pressed'),'true');
+      console.log(JSON.stringify({soundWhenAllowed:true,mutedFallbackWhenBlocked:true}));
+    } finally { await allowedBrowser.close(); }
   } finally {await browser.close();if(server)await new Promise(resolve=>server.close(resolve));}
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});
