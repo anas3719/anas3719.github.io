@@ -84,7 +84,7 @@
         [".site-header nav a", "التنقل"],
         ["main .section-heading h2", "عنوان القسم"],
         ["main .section-heading .eyebrow", "عنوان فرعي"],
-        [".intro-video-copy a", "زر تنزيل الفيديو"],
+        [".intro-video-copy a span", "زر تنزيل الفيديو"],
         ["#showMoreWorks", "زر الأعمال"],
       ],
     ],
@@ -119,6 +119,7 @@
         "الاسم والنبذة": "النبذة",
         "روابط التواصل": "التواصل",
         "الفيديو التعريفي": "الفيديو",
+        "لمحة من أعمالي": "الفيديو",
         "بيانات الصفحة": "إعدادات الصفحة",
       }[title] || title;
     el.dataset.category = category;
@@ -179,11 +180,12 @@
   function source(value) {
     return uploads.get(value)?.preview || value;
   }
-  function uploader(parent, video, accept) {
+  function uploader(parent, video, accept, caption = null) {
     const label = document.createElement("label");
     label.className = "field";
     const title = document.createElement("span");
-    title.textContent = video ? "رفع فيديو من الجهاز" : "رفع صورة من الجهاز";
+    title.textContent =
+      caption || (video ? "رفع فيديو من الجهاز" : "رفع صورة من الجهاز");
     const input = document.createElement("input");
     input.type = "file";
     input.accept = video
@@ -252,7 +254,7 @@
     parent.append(label);
     return input;
   }
-  function media(parent, node, set, video = false) {
+  function media(parent, node, set, video = false, caption = null) {
     const control = document.createElement("div");
     control.className = "content-media-control";
     parent.append(control);
@@ -262,18 +264,25 @@
     if (video) {
       image.controls = true;
       image.preload = "metadata";
+      if (node.getAttribute('poster')) image.poster = source(node.getAttribute('poster'));
     } else image.alt = node.alt;
     control.append(image);
     field(
       control,
-      video ? "رابط ملف الفيديو" : "رابط الصورة",
+      caption || (video ? "رابط ملف الفيديو" : "رابط الصورة"),
       node.getAttribute("src") || "",
       (value) => {
         set(value);
         image.src = safeMedia(value) ? source(value) : "";
       },
     );
-    uploader(control, video, set);
+    uploader(
+      control,
+      video,
+      set,
+      caption ? "رفع فيديو الأعمال من الجهاز" : null,
+    );
+    return control;
   }
   function gallery(parent) {
     const container = page.querySelector(".gallery");
@@ -373,7 +382,52 @@
         (value) => node.setAttribute("href", value),
       ),
     );
+    const reel = page.querySelector(".portfolio-reel video");
+    if (reel) {
+      const reelSection = section("لمحة من أعمالي");
+      const heading = page.querySelector("#reel-title");
+      field(
+        reelSection,
+        "عنوان فيديو الأعمال",
+        heading.textContent,
+        (value) => (heading.textContent = value),
+      );
+      media(
+        reelSection,
+        reel,
+        (value) => {
+          if (value !== reel.getAttribute("src"))
+            reel.removeAttribute("poster");
+          reel.src = value;
+          const link = page.querySelector(".reel-download");
+          link.href = value;
+          link.download = value.split("/").pop().split("?")[0];
+        },
+        true,
+        "رابط فيديو الأعمال",
+      );
+      field(
+        reelSection,
+        "غلاف فيديو الأعمال",
+        reel.getAttribute("poster") || "",
+        (value) => reel.setAttribute("poster", value),
+      );
+      uploader(
+        reelSection,
+        false,
+        (value) => reel.setAttribute("poster", value),
+        "رفع غلاف فيديو الأعمال",
+      );
+    }
     const video = section("الفيديو التعريفي");
+    const introHeading = page.querySelector("#intro-title");
+    if (introHeading)
+      field(
+        video,
+        "عنوان الفيديو التعريفي",
+        introHeading.textContent,
+        (value) => (introHeading.textContent = value),
+      );
     const videoDescription = page.querySelector(".intro-video-copy p");
     field(
       video,
@@ -386,6 +440,13 @@
       video,
       page.querySelector(".intro-video-frame video"),
       (value) => {
+        if (
+          value !==
+          page.querySelector(".intro-video-frame video").getAttribute("src")
+        )
+          page
+            .querySelector(".intro-video-frame video")
+            .removeAttribute("poster");
         page.querySelector(".intro-video-frame video").src = value;
         const download = page.querySelector(".intro-video-copy a");
         download.href = value;
@@ -420,12 +481,17 @@
       if (pending) throw new Error("انتظر اكتمال قراءة الملفات قبل النشر");
       if (!changed) return original;
       for (const node of page.querySelectorAll(
-        ".hero-media img,.gallery img,.intro-video-frame video",
+        ".hero-media img,.gallery img,.intro-video-frame video,.portfolio-reel video",
       ))
         if (!safeMedia(node.getAttribute("src")))
           throw new Error(
             "رابط الصورة أو الفيديو غير صالح؛ استخدم ملفًا مرفوعًا أو رابط HTTPS",
           );
+      for (const node of page.querySelectorAll("video[poster]")) {
+        const poster = node.getAttribute("poster");
+        if (poster && !safeMedia(poster))
+          throw new Error("رابط غلاف الفيديو غير صالح");
+      }
       for (const node of page.querySelectorAll(".contact-panel a"))
         if (!/^(https:\/\/|mailto:|tel:)/i.test(node.getAttribute("href")))
           throw new Error("رابط التواصل غير صالح");

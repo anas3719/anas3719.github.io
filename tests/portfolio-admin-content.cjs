@@ -103,6 +103,7 @@ async function main() {
       const galleryPath = await page.locator('.content-photo-row').last().getByLabel('رابط الصورة', { exact: true }).inputValue();
       await selectTab('الفيديو');
       await page.getByLabel('رابط ملف الفيديو', { exact: true }).fill('https://example.com/intro.webm');
+      await page.getByLabel('رابط فيديو الأعمال', { exact: true }).fill('https://example.com/reel.webm');
       assert.equal(mutations.length, 0);
       await selectTab('التواصل');
       await page.getByLabel('رابط إنستغرام', { exact: true }).fill('javascript:alert(1)');
@@ -129,8 +130,11 @@ async function main() {
           hero: doc.querySelector('.hero-media img').getAttribute('src'),
           photos: [...doc.querySelectorAll('.gallery img')].map(image => image.getAttribute('src')),
           downloads: [...doc.querySelectorAll('.gallery button')].map(button => button.dataset.downloadSrc),
-          video: doc.querySelector('video').getAttribute('src'), videoDownload: doc.querySelector('.intro-video-copy a').getAttribute('href'),
+          video: doc.querySelector('.intro-video-frame video').getAttribute('src'), videoDownload: doc.querySelector('.intro-video-copy a').getAttribute('href'),
           videoFilename: doc.querySelector('.intro-video-copy a').download,
+          reel: doc.querySelector('.portfolio-reel video').getAttribute('src'),
+          reelDownload: doc.querySelector('.reel-download').getAttribute('href'),
+          reelPoster: doc.querySelector('.portfolio-reel video').getAttribute('poster'),
           whatsapp: doc.querySelector('.contact-panel a:last-child').getAttribute('href'),
           contactIcons: doc.querySelectorAll('.contact-panel svg').length,
           scripts: [...doc.scripts].map(script => script.getAttribute('src')), title: doc.title };
@@ -144,6 +148,9 @@ async function main() {
       assert.equal(proof.video, 'https://example.com/intro.webm');
       assert.equal(proof.videoDownload, proof.video);
       assert.equal(proof.videoFilename, 'intro.webm');
+      assert.equal(proof.reel, 'https://example.com/reel.webm');
+      assert.equal(proof.reelDownload, proof.reel);
+      assert.equal(proof.reelPoster, null);
       assert.equal(proof.whatsapp, 'https://wa.me/966500000000');
       assert.equal(proof.contactIcons, 3);
       assert.ok(proof.scripts.some(src => src.startsWith('work-brand-assets.js')));

@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
     <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&amp;display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=20261103-featured-1">
+    <link rel="stylesheet" href="styles.css?v=20261206-videos-1">
   </head>
   <body>
     <header id="top" class="site-header" aria-label="التنقل الرئيسي">
@@ -57,23 +57,31 @@
         </div>
       </section>
 
-      <section id="intro-video" class="section intro-video-section">
-        <div class="section-heading">
-          <p class="eyebrow">Intro Video</p>
-          <h2>الفيديو التعريفي</h2>
-        </div>
+      <section id="intro-video" class="section intro-video-section" aria-label="فيديوهات أنس عمر">
         <div class="intro-video-layout">
-          <div class="intro-video-copy">
-            <p>
-              فيديو تعريفي مختصر، يوضح الحضور أمام الكاميرا وطريقة الأداء.
-            </p>
-            <a class="button primary" href="assets/intro-video.mp4" download="anas-omar-intro-video.mp4">
-              تنزيل الفيديو التعريفي
-            </a>
-          </div>
-          <div class="intro-video-frame">
-            <video src="assets/intro-video.mp4" controls="" playsinline="" preload="metadata"></video>
-          </div>
+          <article class="intro-video-item portfolio-reel" aria-labelledby="reel-title">
+            <h2 id="reel-title">لمحة من أعمالي</h2>
+            <div class="reel-video-frame portrait-video-frame">
+              <video id="portfolioReel" class="portrait-video" src="assets/portfolio-reel.mp4" poster="assets/portfolio-reel-poster.jpg" controls playsinline preload="none" aria-labelledby="reel-title" tabindex="0"></video>
+              <button class="portrait-play-overlay" type="button" data-portrait-play="portfolioReel" aria-label="تشغيل لمحة من أعمالي"><img src="assets/work-brands/circle-play.svg" alt=""></button>
+            </div>
+            <div class="intro-video-actions">
+              <button class="button primary" type="button" data-portrait-play="portfolioReel"><img src="assets/work-brands/circle-play.svg" alt=""><span>تشغيل</span></button>
+              <a class="button secondary reel-download" href="assets/portfolio-reel.mp4" download="anas-omar-portfolio-reel.mp4"><img src="assets/video-download.svg" alt=""><span>تنزيل</span></a>
+            </div>
+          </article>
+          <article class="intro-video-item intro-video-copy" aria-labelledby="intro-title">
+            <h2 id="intro-title">الفيديو التعريفي</h2>
+            <div class="intro-video-frame portrait-video-frame">
+              <video id="introVideo" class="portrait-video" src="assets/intro-video.mp4" poster="assets/intro-video-poster.jpg" controls playsinline preload="none" aria-labelledby="intro-title" tabindex="0"></video>
+              <button class="portrait-play-overlay" type="button" data-portrait-play="introVideo" aria-label="تشغيل الفيديو التعريفي"><img src="assets/work-brands/circle-play.svg" alt=""></button>
+            </div>
+            <div class="intro-video-actions">
+              <button class="button primary" type="button" data-portrait-play="introVideo"><img src="assets/work-brands/circle-play.svg" alt=""><span>تشغيل</span></button>
+              <a class="button secondary" href="assets/intro-video.mp4" download="anas-omar-intro-video.mp4"><img src="assets/video-download.svg" alt=""><span>تنزيل</span></a>
+            </div>
+            <p>فيديو تعريفي مختصر، يوضح الحضور وطريقة الأداء.</p>
+          </article>
         </div>
       </section>
 
@@ -230,7 +238,7 @@
 
     <script src="works-data.js?v=20261204-drive-1"></script>
     <script src="work-brand-assets.js?v=20261108-logos-1"></script>
-    <script src="script.js?v=20261108-logos-1"></script>
+    <script src="script.js?v=20261206-videos-1"></script>
   
 
 </body></html>

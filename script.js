@@ -280,4 +280,28 @@ document.addEventListener("keydown", (event) => {
   }
 });
 
+document.querySelectorAll('.portrait-video').forEach((video) => {
+  const controls = [...document.querySelectorAll('[data-portrait-play]')].filter(button => button.dataset.portraitPlay === video.id);
+  function updatePlayback() {
+    controls.forEach(button => {
+      if (button.classList.contains('portrait-play-overlay')) {
+        button.hidden = !video.paused || video.currentTime > 0;
+      } else {
+        button.querySelector('span').textContent = video.paused ? 'تشغيل' : 'إيقاف مؤقت';
+        button.querySelector('img').src = video.paused ? 'assets/work-brands/circle-play.svg' : 'assets/video-pause.svg';
+      }
+    });
+  }
+  controls.forEach(button => button.addEventListener('click', () => {
+    if (!video.paused) video.pause();
+    else video.play().catch(() => { video.controls = true; video.focus(); });
+  }));
+  video.addEventListener('play', () => {
+    document.querySelectorAll('.portrait-video').forEach(other => { if (other !== video) other.pause(); });
+    updatePlayback();
+  });
+  ['pause', 'ended', 'emptied'].forEach(event => video.addEventListener(event, updatePlayback));
+  updatePlayback();
+});
+
 renderWorks();
